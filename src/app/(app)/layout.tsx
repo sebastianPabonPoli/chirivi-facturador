@@ -117,7 +117,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <div className="p-2 md:hidden">
+        <div className="p-2">
             <SidebarTrigger />
         </div>
         {children}
