@@ -7,8 +7,10 @@ import { firestore } from '@/lib/firebase';
 import { Invoice } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Loader2, FileWarning } from 'lucide-react';
+import { ArrowLeft, Loader2, FileWarning, Download } from 'lucide-react';
 import Link from 'next/link';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 
 const formatCurrency = (amount: number) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
@@ -25,6 +27,7 @@ const formatDate = (timestamp: number) => {
 export default function InvoiceDetailPage() {
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { id } = useParams();
   const router = useRouter();
@@ -69,9 +72,61 @@ export default function InvoiceDetailPage() {
     fetchInvoice();
   }, [id, toast]);
   
-  const handlePrint = () => {
-    window.print();
-  };
+  const handleDownloadPdf = async () => {
+    const invoiceElement = document.getElementById('printable-area');
+    if (!invoiceElement || !invoice) {
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not find invoice element to print.' });
+        return;
+    }
+
+    setIsGeneratingPdf(true);
+
+    try {
+        const canvas = await html2canvas(invoiceElement, {
+            scale: 2, // Improves quality
+            useCORS: true, 
+        });
+
+        const imgData = canvas.toDataURL('image/png');
+        
+        // A4 size in points (width, height)
+        const pdf = new jsPDF({
+            orientation: 'portrait',
+            unit: 'pt',
+            format: 'a4'
+        });
+
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const canvasAspectRatio = canvasWidth / canvasHeight;
+        const pdfAspectRatio = pdfWidth / pdfHeight;
+
+        let finalCanvasWidth, finalCanvasHeight;
+
+        // Fit canvas to pdf page
+        if (canvasAspectRatio > pdfAspectRatio) {
+            finalCanvasWidth = pdfWidth;
+            finalCanvasHeight = pdfWidth / canvasAspectRatio;
+        } else {
+            finalCanvasHeight = pdfHeight;
+            finalCanvasWidth = pdfHeight * canvasAspectRatio;
+        }
+        
+        const x = (pdfWidth - finalCanvasWidth) / 2;
+        const y = (pdfHeight - finalCanvasHeight) / 2;
+        
+        pdf.addImage(imgData, 'PNG', x, y, finalCanvasWidth, finalCanvasHeight);
+        pdf.save(`invoice-${invoice.id}.pdf`);
+
+    } catch (error) {
+        console.error("Error generating PDF:", error);
+        toast({ variant: 'destructive', title: 'PDF Error', description: 'Failed to generate PDF.' });
+    } finally {
+        setIsGeneratingPdf(false);
+    }
+};
 
   if (isLoading) {
     return (
@@ -102,36 +157,27 @@ export default function InvoiceDetailPage() {
 
   return (
     <div className="bg-background min-h-screen p-4 sm:p-6 lg:p-8">
-        <style jsx global>{`
-          @media print {
-            body * {
-              visibility: hidden;
-            }
-            .printable-area, .printable-area * {
-              visibility: visible;
-            }
-            .printable-area {
-              position: absolute;
-              left: 0;
-              top: 0;
-              width: 100%;
-            }
-            .no-print {
-                display: none;
-            }
-          }
-        `}</style>
         <div className="max-w-4xl mx-auto">
             <header className="flex justify-between items-center mb-8 no-print">
                 <Button variant="outline" onClick={() => router.back()}>
                     <ArrowLeft className="mr-2 h-4 w-4" /> Back to Invoices
                 </Button>
-                <Button onClick={handlePrint}>
-                    Print Invoice
+                <Button onClick={handleDownloadPdf} disabled={isGeneratingPdf}>
+                    {isGeneratingPdf ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Generating...
+                        </>
+                    ) : (
+                        <>
+                            <Download className="mr-2 h-4 w-4" />
+                            Download PDF
+                        </>
+                    )}
                 </Button>
             </header>
 
-            <main className="printable-area bg-card border rounded-lg p-8 shadow-sm">
+            <main id="printable-area" className="bg-card border rounded-lg p-8 shadow-sm">
                 <div className="grid grid-cols-2 gap-8 items-start mb-8 pb-8 border-b">
                     <div>
                         <h1 className="font-headline text-4xl font-bold text-primary">Invoice</h1>
