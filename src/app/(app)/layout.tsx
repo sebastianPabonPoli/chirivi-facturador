@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarInset } from '@/components/ui/sidebar';
-import { LogOut, Package, FileText, ChefHat, UserCircle, Loader2 } from 'lucide-react';
+import { LogOut, Package, FileText, ChefHat, UserCircle, Loader2, ReceiptText } from 'lucide-react';
 import Link from 'next/link';
 
 function AppLayoutContent({ children }: { children: React.ReactNode }) {
@@ -59,6 +59,14 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                 <SidebarMenuButton className="font-sans" isActive={pathname === '/billing'}>
                   <FileText />
                   Billing
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+               <Link href="/invoices" className="w-full">
+                <SidebarMenuButton className="font-sans" isActive={pathname === '/invoices'}>
+                  <ReceiptText />
+                  Invoices
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
