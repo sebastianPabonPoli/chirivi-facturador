@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { InvoiceItem } from '@/types';
+import { InvoiceItem, CustomerInfo } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,6 +10,7 @@ import { X, Minus, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, addDoc } from 'firebase/firestore';
 import { firestore } from '@/lib/firebase';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface InvoicePanelProps {
   items: InvoiceItem[];
@@ -18,7 +19,12 @@ interface InvoicePanelProps {
 }
 
 export default function InvoicePanel({ items, onUpdateQuantity, onReset }: InvoicePanelProps) {
-  const [customerName, setCustomerName] = useState('');
+  const [customerInfo, setCustomerInfo] = useState<Partial<CustomerInfo>>({
+    name: '',
+    documentType: 'CC',
+    email: '',
+    phone: ''
+  });
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const TAX_RATE = 0.08; // 8%
@@ -29,19 +35,36 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
 
   const formatCurrency = (amount: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
   
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setCustomerInfo(prev => ({ ...prev, [id]: value }));
+  };
+
+  const handleSelectChange = (value: CustomerInfo['documentType']) => {
+    setCustomerInfo(prev => ({ ...prev, documentType: value }));
+  };
+  
+  const resetForm = () => {
+    setCustomerInfo({ name: '', documentType: 'CC', email: '', phone: '' });
+    onReset();
+  };
+
   const handleCreateInvoice = async () => {
     if (items.length === 0) {
         toast({ variant: 'destructive', title: 'Empty Invoice', description: 'Please add items to the invoice.' });
         return;
     }
-     if (!customerName.trim()) {
-        toast({ variant: 'destructive', title: 'Missing Customer Name', description: 'Please enter a name for the customer.' });
+     if (!customerInfo.name?.trim() || !customerInfo.email?.trim() || !customerInfo.phone?.trim() || !customerInfo.documentType) {
+        toast({ variant: 'destructive', title: 'Missing Customer Information', description: 'Please fill out all customer fields.' });
         return;
     }
     
     setIsProcessing(true);
     const invoiceData = {
-        customerName: customerName.trim(),
+        customerName: customerInfo.name.trim(),
+        customerDocumentType: customerInfo.documentType,
+        customerEmail: customerInfo.email.trim(),
+        customerPhone: customerInfo.phone.trim(),
         items: items.map(item => ({ 
             productId: item.product.id, 
             productName: item.product.name,
@@ -57,8 +80,7 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
     try {
         await addDoc(collection(firestore, 'invoices'), invoiceData);
         toast({ title: 'Success', description: 'Invoice created successfully.' });
-        setCustomerName('');
-        onReset();
+        resetForm();
     } catch (error) {
         console.error("Error creating invoice:", error);
         toast({ variant: 'destructive', title: 'Error', description: 'Could not create the invoice.' });
@@ -70,15 +92,34 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
   return (
     <div className="p-4 sm:p-6 flex flex-col h-full font-sans">
       <h2 className="font-headline text-2xl font-semibold mb-4">Current Invoice</h2>
-      <div className="mb-4">
-        <Label htmlFor="customerName">Customer Name</Label>
-        <Input
-          id="customerName"
-          placeholder="e.g., Jane Doe"
-          value={customerName}
-          onChange={(e) => setCustomerName(e.target.value)}
-          className="mt-1"
-        />
+      <div className="space-y-4 mb-4">
+        <div>
+            <Label htmlFor="name">Customer Name</Label>
+            <Input id="name" placeholder="e.g., Jane Doe" value={customerInfo.name} onChange={handleInputChange} className="mt-1" />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+            <div>
+                 <Label htmlFor="documentType">Document Type</Label>
+                 <Select value={customerInfo.documentType} onValueChange={handleSelectChange}>
+                    <SelectTrigger id="documentType" className="mt-1">
+                        <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="CC">CC</SelectItem>
+                        <SelectItem value="NIT">NIT</SelectItem>
+                        <SelectItem value="CE">CE</SelectItem>
+                    </SelectContent>
+                </Select>
+            </div>
+            <div>
+                 <Label htmlFor="phone">Phone</Label>
+                 <Input id="phone" placeholder="e.g., 3001234567" value={customerInfo.phone} onChange={handleInputChange} className="mt-1" />
+            </div>
+        </div>
+        <div>
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" type="email" placeholder="e.g., jane@example.com" value={customerInfo.email} onChange={handleInputChange} className="mt-1" />
+        </div>
       </div>
       <Separator />
       <ScrollArea className="flex-grow my-4">

@@ -12,10 +12,20 @@ export interface InvoiceItem {
   quantity: number;
 }
 
+export interface CustomerInfo {
+    name: string;
+    documentType: 'CC' | 'NIT' | 'CE';
+    email: string;
+    phone: string;
+}
+
 export interface Invoice {
   id: string;
   customerName: string;
-  items: InvoiceItem[];
+  customerDocumentType: 'CC' | 'NIT' | 'CE';
+  customerEmail: string;
+  customerPhone: string;
+  items: Omit<InvoiceItem, 'product'> & { productName: string, unitPrice: number, productId: string }[];
   subtotal: number;
   tax: number;
   total: number;
