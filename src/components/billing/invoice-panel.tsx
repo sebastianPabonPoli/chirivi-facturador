@@ -165,7 +165,7 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
         )}
       </ScrollArea>
       <Separator />
-      <div className="space-y-2 mt-4">
+      <div className="space-y-3 mt-4">
         <div className="flex justify-between"><span>Subtotal</span><span>{formatCurrency(subtotal)}</span></div>
         <div className="flex justify-between items-center text-muted-foreground">
           <Label htmlFor="taxRate" className="flex items-center gap-2">
@@ -184,9 +184,9 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
              <span>{formatCurrency(tax)}</span>
           </div>
         </div>
-        <div className="flex justify-between font-bold text-lg font-headline text-primary"><span>Total</span><span>{formatCurrency(total)}</span></div>
+        <div className="flex justify-between font-bold text-xl font-headline text-primary pt-3 mt-2 border-t"><span>Total</span><span>{formatCurrency(total)}</span></div>
       </div>
-      <Button size="lg" className="w-full mt-6" onClick={handleCreateInvoice} disabled={isProcessing}>
+      <Button size="lg" className="w-full mt-8 text-lg h-12" onClick={handleCreateInvoice} disabled={isProcessing}>
         {isProcessing ? 'Processing...' : 'Create Invoice'}
       </Button>
     </div>
