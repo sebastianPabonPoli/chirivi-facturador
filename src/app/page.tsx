@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { useAuth } from '@/hooks/use-auth.tsx';
+import { AuthProvider, useAuth } from '@/hooks/use-auth.tsx';
 import { Separator } from '@/components/ui/separator';
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -21,7 +21,7 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-export default function LoginPage() {
+function LoginComponent() {
   const router = useRouter();
   const { toast } = useToast();
   const { login, loginWithGoogle } = useAuth();
@@ -114,5 +114,13 @@ export default function LoginPage() {
         </CardFooter>
       </Card>
     </main>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <AuthProvider>
+      <LoginComponent />
+    </AuthProvider>
   );
 }
