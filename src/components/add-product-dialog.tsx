@@ -30,6 +30,7 @@ export default function AddProductDialog({ children, productToEdit, onAddProduct
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [category, setCategory] = useState<Product['category']>('Other');
+  const [imageUrl, setImageUrl] = useState('');
   
   const isEditMode = !!productToEdit;
 
@@ -39,6 +40,7 @@ export default function AddProductDialog({ children, productToEdit, onAddProduct
       setDescription(productToEdit.description);
       setPrice(String(productToEdit.price));
       setCategory(productToEdit.category);
+      setImageUrl(productToEdit.imageUrl || '');
     }
   }, [productToEdit, isEditMode, isOpen]);
   
@@ -47,6 +49,7 @@ export default function AddProductDialog({ children, productToEdit, onAddProduct
     setDescription('');
     setPrice('');
     setCategory('Other');
+    setImageUrl('');
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -56,7 +59,7 @@ export default function AddProductDialog({ children, productToEdit, onAddProduct
       description,
       price: parseFloat(price) || 0,
       category,
-      imageUrl: productToEdit?.imageUrl || '' // Preserve image on edit
+      imageUrl,
     };
     onAddProduct(newProduct);
     setIsOpen(false);
@@ -103,6 +106,10 @@ export default function AddProductDialog({ children, productToEdit, onAddProduct
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <Label htmlFor="imageUrl" className="text-right">Image URL</Label>
+              <Input id="imageUrl" value={imageUrl} onChange={e => setImageUrl(e.target.value)} className="col-span-3" placeholder="https://example.com/image.png" />
             </div>
           </div>
           <DialogFooter>
