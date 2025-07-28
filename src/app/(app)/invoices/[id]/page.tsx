@@ -84,12 +84,12 @@ export default function InvoiceDetailPage() {
     try {
         const canvas = await html2canvas(invoiceElement, {
             scale: 2, // Improves quality
-            useCORS: true, 
+            useCORS: true,
+            backgroundColor: '#ffffff'
         });
 
         const imgData = canvas.toDataURL('image/png');
         
-        // A4 size in points (width, height)
         const pdf = new jsPDF({
             orientation: 'portrait',
             unit: 'pt',
@@ -98,26 +98,8 @@ export default function InvoiceDetailPage() {
 
         const pdfWidth = pdf.internal.pageSize.getWidth();
         const pdfHeight = pdf.internal.pageSize.getHeight();
-        const canvasWidth = canvas.width;
-        const canvasHeight = canvas.height;
-        const canvasAspectRatio = canvasWidth / canvasHeight;
-        const pdfAspectRatio = pdfWidth / pdfHeight;
-
-        let finalCanvasWidth, finalCanvasHeight;
-
-        // Fit canvas to pdf page
-        if (canvasAspectRatio > pdfAspectRatio) {
-            finalCanvasWidth = pdfWidth;
-            finalCanvasHeight = pdfWidth / canvasAspectRatio;
-        } else {
-            finalCanvasHeight = pdfHeight;
-            finalCanvasWidth = pdfHeight * canvasAspectRatio;
-        }
         
-        const x = (pdfWidth - finalCanvasWidth) / 2;
-        const y = (pdfHeight - finalCanvasHeight) / 2;
-        
-        pdf.addImage(imgData, 'PNG', x, y, finalCanvasWidth, finalCanvasHeight);
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
         pdf.save(`invoice-${invoice.id}.pdf`);
 
     } catch (error) {
@@ -247,3 +229,5 @@ export default function InvoiceDetailPage() {
     </div>
   );
 }
+
+    
