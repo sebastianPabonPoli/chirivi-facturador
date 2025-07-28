@@ -22,6 +22,7 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
   const [customerInfo, setCustomerInfo] = useState<Partial<CustomerInfo>>({
     name: '',
     documentType: 'CC',
+    documentNumber: '',
     email: '',
     phone: ''
   });
@@ -45,7 +46,7 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
   };
   
   const resetForm = () => {
-    setCustomerInfo({ name: '', documentType: 'CC', email: '', phone: '' });
+    setCustomerInfo({ name: '', documentType: 'CC', documentNumber: '', email: '', phone: '' });
     onReset();
   };
 
@@ -54,7 +55,7 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
         toast({ variant: 'destructive', title: 'Empty Invoice', description: 'Please add items to the invoice.' });
         return;
     }
-     if (!customerInfo.name?.trim() || !customerInfo.email?.trim() || !customerInfo.phone?.trim() || !customerInfo.documentType) {
+     if (!customerInfo.name?.trim() || !customerInfo.documentNumber?.trim() || !customerInfo.email?.trim() || !customerInfo.phone?.trim() || !customerInfo.documentType) {
         toast({ variant: 'destructive', title: 'Missing Customer Information', description: 'Please fill out all customer fields.' });
         return;
     }
@@ -63,6 +64,7 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
     const invoiceData = {
         customerName: customerInfo.name.trim(),
         customerDocumentType: customerInfo.documentType,
+        customerDocumentNumber: customerInfo.documentNumber.trim(),
         customerEmail: customerInfo.email.trim(),
         customerPhone: customerInfo.phone.trim(),
         items: items.map(item => ({ 
@@ -112,13 +114,19 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
                 </Select>
             </div>
             <div>
+                 <Label htmlFor="documentNumber">Document Number</Label>
+                 <Input id="documentNumber" placeholder="e.g., 123456789" value={customerInfo.documentNumber} onChange={handleInputChange} className="mt-1" />
+            </div>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+            <div>
                  <Label htmlFor="phone">Phone</Label>
                  <Input id="phone" placeholder="e.g., 3001234567" value={customerInfo.phone} onChange={handleInputChange} className="mt-1" />
             </div>
-        </div>
-        <div>
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="e.g., jane@example.com" value={customerInfo.email} onChange={handleInputChange} className="mt-1" />
+            <div>
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" placeholder="e.g., jane@example.com" value={customerInfo.email} onChange={handleInputChange} className="mt-1" />
+            </div>
         </div>
       </div>
       <Separator />
