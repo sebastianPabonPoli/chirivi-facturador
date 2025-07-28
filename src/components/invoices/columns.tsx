@@ -3,6 +3,9 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { Invoice } from '@/types';
 import { format } from 'date-fns';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 const formatCurrency = (amount: number) => 
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
@@ -54,5 +57,17 @@ export const columns: ColumnDef<Invoice>[] = [
     accessorKey: 'id',
     header: 'Invoice ID',
     cell: ({ row }) => <div className="text-sm text-muted-foreground">{row.original.id}</div>
+  },
+  {
+    id: 'actions',
+    cell: ({ row }) => (
+      <div className="text-right">
+        <Button asChild variant="ghost" size="sm">
+          <Link href={`/invoices/${row.original.id}`}>
+            View <ArrowRight className="ml-2 h-4 w-4" />
+          </Link>
+        </Button>
+      </div>
+    ),
   },
 ];

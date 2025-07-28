@@ -1,0 +1,203 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useParams, useRouter } from 'next/navigation';
+import { doc, getDoc } from 'firebase/firestore';
+import { firestore } from '@/lib/firebase';
+import { Invoice } from '@/types';
+import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft, Loader2, FileWarning } from 'lucide-react';
+import Link from 'next/link';
+
+const formatCurrency = (amount: number) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+
+const formatDate = (timestamp: number) => {
+    if (!timestamp) return 'N/A';
+    return new Date(timestamp).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    });
+};
+
+export default function InvoiceDetailPage() {
+  const [invoice, setInvoice] = useState<Invoice | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const { id } = useParams();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    if (typeof id !== 'string') {
+        setError('Invalid invoice ID.');
+        setIsLoading(false);
+        return;
+    }
+
+    const fetchInvoice = async () => {
+      setIsLoading(true);
+      try {
+        const docRef = doc(firestore, 'invoices', id);
+        const docSnap = await getDoc(docRef);
+
+        if (docSnap.exists()) {
+          setInvoice({ id: docSnap.id, ...docSnap.data() } as Invoice);
+        } else {
+          setError('Invoice not found.');
+          toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: `No invoice found with ID: ${id}`,
+          });
+        }
+      } catch (err) {
+        console.error('Error fetching invoice:', err);
+        setError('Failed to fetch invoice data.');
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'An error occurred while fetching the invoice.',
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchInvoice();
+  }, [id, toast]);
+  
+  const handlePrint = () => {
+    window.print();
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-screen">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+       <div className="flex flex-col justify-center items-center h-screen text-center p-4">
+            <FileWarning className="h-16 w-16 text-destructive mb-4" />
+            <h1 className="font-headline text-2xl font-bold text-destructive">{error}</h1>
+            <p className="text-muted-foreground mt-2 mb-6">The requested invoice could not be loaded. It may have been deleted or the ID is incorrect.</p>
+            <Button asChild>
+                <Link href="/invoices">
+                    <ArrowLeft className="mr-2 h-4 w-4" /> Go back to Invoices
+                </Link>
+            </Button>
+        </div>
+    );
+  }
+
+  if (!invoice) {
+    return null; 
+  }
+
+  return (
+    <div className="bg-background min-h-screen p-4 sm:p-6 lg:p-8">
+        <style jsx global>{`
+          @media print {
+            body * {
+              visibility: hidden;
+            }
+            .printable-area, .printable-area * {
+              visibility: visible;
+            }
+            .printable-area {
+              position: absolute;
+              left: 0;
+              top: 0;
+              width: 100%;
+            }
+            .no-print {
+                display: none;
+            }
+          }
+        `}</style>
+        <div className="max-w-4xl mx-auto">
+            <header className="flex justify-between items-center mb-8 no-print">
+                <Button variant="outline" onClick={() => router.back()}>
+                    <ArrowLeft className="mr-2 h-4 w-4" /> Back to Invoices
+                </Button>
+                <Button onClick={handlePrint}>
+                    Print Invoice
+                </Button>
+            </header>
+
+            <main className="printable-area bg-card border rounded-lg p-8 shadow-sm">
+                <div className="grid grid-cols-2 gap-8 items-start mb-8 pb-8 border-b">
+                    <div>
+                        <h1 className="font-headline text-4xl font-bold text-primary">Invoice</h1>
+                        <p className="text-muted-foreground">ID: {invoice.id}</p>
+                    </div>
+                    <div className="text-right">
+                        <p className="font-semibold">Chirivi Restaurant</p>
+                        <p className="text-sm text-muted-foreground">123 Culinary Lane, Food City</p>
+                         <p className="text-sm text-muted-foreground">contact@chirivi.com</p>
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h2 className="font-headline text-lg font-semibold mb-2">Billed To</h2>
+                        <p className="font-bold">{invoice.customerName}</p>
+                        <p className="text-muted-foreground">{invoice.customerEmail}</p>
+                        <p className="text-muted-foreground">{invoice.customerPhone}</p>
+                        <p className="text-muted-foreground">{invoice.customerDocumentType}: {invoice.customerDocumentNumber}</p>
+                    </div>
+                     <div className="text-right">
+                        <p><span className="font-semibold">Invoice Date:</span> {formatDate(invoice.createdAt)}</p>
+                    </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left font-sans">
+                        <thead className="border-b">
+                        <tr>
+                            <th className="py-2 pr-4 font-semibold">Item</th>
+                            <th className="py-2 px-4 font-semibold text-center">Quantity</th>
+                            <th className="py-2 px-4 font-semibold text-right">Unit Price</th>
+                            <th className="py-2 pl-4 font-semibold text-right">Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {invoice.items.map((item, index) => (
+                            <tr key={index} className="border-b">
+                            <td className="py-3 pr-4">{item.productName}</td>
+                            <td className="py-3 px-4 text-center">{item.quantity}</td>
+                            <td className="py-3 px-4 text-right">{formatCurrency(item.unitPrice)}</td>
+                            <td className="py-3 pl-4 text-right">{formatCurrency(item.quantity * item.unitPrice)}</td>
+                            </tr>
+                        ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div className="flex justify-end mt-8">
+                    <div className="w-full max-w-xs space-y-3 font-sans">
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Subtotal</span>
+                            <span>{formatCurrency(invoice.subtotal)}</span>
+                        </div>
+                         <div className="flex justify-between">
+                            <span className="text-muted-foreground">Tax ({invoice.taxRate}%)</span>
+                            <span>{formatCurrency(invoice.tax)}</span>
+                        </div>
+                        <div className="flex justify-between font-bold text-lg text-primary pt-2 border-t">
+                            <span>Total</span>
+                            <span>{formatCurrency(invoice.total)}</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+  );
+}

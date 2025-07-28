@@ -46,12 +46,20 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="font-sans">
-      <div className="flex items-center py-4">
+      <div className="flex items-center justify-between py-4 gap-4">
         <Input
           placeholder="Filter by customer name..."
           value={(table.getColumn("customerName")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
             table.getColumn("customerName")?.setFilterValue(event.target.value)
+          }
+          className="max-w-sm"
+        />
+        <Input
+          placeholder="Filter by Invoice ID..."
+          value={(table.getColumn("id")?.getFilterValue() as string) ?? ""}
+          onChange={(event) =>
+            table.getColumn("id")?.setFilterValue(event.target.value)
           }
           className="max-w-sm"
         />
