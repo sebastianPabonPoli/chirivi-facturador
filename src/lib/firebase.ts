@@ -1,3 +1,4 @@
+
 import { initializeApp, getApp, getApps, FirebaseApp } from "firebase/app";
 import { getAuth, Auth } from "firebase/auth";
 import { getFirestore, Firestore } from "firebase/firestore";
@@ -23,20 +24,18 @@ let auth: Auth;
 let firestore: Firestore;
 let database: Database;
 
-if (typeof window !== 'undefined' && !getApps().length) {
-    app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    firestore = getFirestore(app);
-    database = getDatabase(app);
-    if (process.env.NODE_ENV === 'production') {
-        getAnalytics(app);
-    }
+if (!getApps().length) {
+  app = initializeApp(firebaseConfig);
 } else {
-    app = getApp();
-    auth = getAuth(app);
-    firestore = getFirestore(app);
-    database = getDatabase(app);
+  app = getApp();
 }
 
+auth = getAuth(app);
+firestore = getFirestore(app);
+database = getDatabase(app);
+
+if (typeof window !== 'undefined' && process.env.NODE_ENV === 'production') {
+    getAnalytics(app);
+}
 
 export { app, auth, firestore, database };
