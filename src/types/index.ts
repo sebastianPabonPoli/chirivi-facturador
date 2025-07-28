@@ -34,3 +34,9 @@ export interface Invoice {
   total: number;
   createdAt: number; // Unix timestamp
 }
+
+export interface RestaurantInfo {
+  name: string;
+  address: string;
+  email: string;
+}

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
 import { firestore } from '@/lib/firebase';
-import { Invoice } from '@/types';
+import { Invoice, RestaurantInfo } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Loader2, FileWarning, Download } from 'lucide-react';
@@ -26,6 +26,7 @@ const formatDate = (timestamp: number) => {
 
 export default function InvoiceDetailPage() {
   const [invoice, setInvoice] = useState<Invoice | null>(null);
+  const [restaurantInfo, setRestaurantInfo] = useState<RestaurantInfo | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,14 +41,15 @@ export default function InvoiceDetailPage() {
         return;
     }
 
-    const fetchInvoice = async () => {
+    const fetchInvoiceAndSettings = async () => {
       setIsLoading(true);
       try {
-        const docRef = doc(firestore, 'invoices', id);
-        const docSnap = await getDoc(docRef);
+        // Fetch Invoice
+        const invoiceDocRef = doc(firestore, 'invoices', id);
+        const invoiceDocSnap = await getDoc(invoiceDocRef);
 
-        if (docSnap.exists()) {
-          setInvoice({ id: docSnap.id, ...docSnap.data() } as Invoice);
+        if (invoiceDocSnap.exists()) {
+          setInvoice({ id: invoiceDocSnap.id, ...invoiceDocSnap.data() } as Invoice);
         } else {
           setError('Invoice not found.');
           toast({
@@ -56,8 +58,23 @@ export default function InvoiceDetailPage() {
             description: `No invoice found with ID: ${id}`,
           });
         }
+        
+        // Fetch Restaurant Info
+        const restaurantInfoDocRef = doc(firestore, 'settings', 'restaurantInfo');
+        const restaurantInfoDocSnap = await getDoc(restaurantInfoDocRef);
+        if (restaurantInfoDocSnap.exists()) {
+          setRestaurantInfo(restaurantInfoDocSnap.data() as RestaurantInfo);
+        } else {
+          // Set default or handle case where info is not set
+          setRestaurantInfo({
+            name: 'Chirivi Restaurant',
+            address: '123 Culinary Lane, Food City',
+            email: 'contact@chirivi.com',
+          });
+        }
+
       } catch (err) {
-        console.error('Error fetching invoice:', err);
+        console.error('Error fetching data:', err);
         setError('Failed to fetch invoice data.');
         toast({
           variant: 'destructive',
@@ -69,7 +86,7 @@ export default function InvoiceDetailPage() {
       }
     };
 
-    fetchInvoice();
+    fetchInvoiceAndSettings();
   }, [id, toast]);
   
   const handleDownloadPdf = async () => {
@@ -166,9 +183,9 @@ export default function InvoiceDetailPage() {
                         <p className="text-muted-foreground">ID: {invoice.id}</p>
                     </div>
                     <div className="text-right">
-                        <p className="font-semibold">Chirivi Restaurant</p>
-                        <p className="text-sm text-muted-foreground">123 Culinary Lane, Food City</p>
-                         <p className="text-sm text-muted-foreground">contact@chirivi.com</p>
+                        <p className="font-semibold">{restaurantInfo?.name}</p>
+                        <p className="text-sm text-muted-foreground">{restaurantInfo?.address}</p>
+                         <p className="text-sm text-muted-foreground">{restaurantInfo?.email}</p>
                     </div>
                 </div>
 
