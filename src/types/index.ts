@@ -29,6 +29,7 @@ export interface Invoice {
   customerPhone: string;
   items: Omit<InvoiceItem, 'product'> & { productName: string, unitPrice: number, productId: string }[];
   subtotal: number;
+  taxRate: number; // The tax rate percentage used for the invoice
   tax: number;
   total: number;
   createdAt: number; // Unix timestamp

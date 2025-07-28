@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { X, Minus, Plus } from 'lucide-react';
+import { X, Minus, Plus, Percent } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, addDoc } from 'firebase/firestore';
 import { firestore } from '@/lib/firebase';
@@ -26,19 +26,26 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
     email: '',
     phone: ''
   });
+  const [taxRate, setTaxRate] = useState(8); // Default 8%
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
-  const TAX_RATE = 0.08; // 8%
 
   const subtotal = items.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-  const tax = subtotal * TAX_RATE;
+  const tax = subtotal * (taxRate / 100);
   const total = subtotal + tax;
 
   const formatCurrency = (amount: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
   
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
-    setCustomerInfo(prev => ({ ...prev, [id]: value }));
+    if (id === 'taxRate') {
+      const newRate = value === '' ? 0 : parseFloat(value);
+      if (!isNaN(newRate) && newRate >= 0) {
+        setTaxRate(newRate);
+      }
+    } else {
+      setCustomerInfo(prev => ({ ...prev, [id]: value }));
+    }
   };
 
   const handleSelectChange = (value: CustomerInfo['documentType']) => {
@@ -47,6 +54,7 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
   
   const resetForm = () => {
     setCustomerInfo({ name: '', documentType: 'CC', documentNumber: '', email: '', phone: '' });
+    setTaxRate(8);
     onReset();
   };
 
@@ -74,6 +82,7 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
             unitPrice: item.product.price
         })),
         subtotal,
+        taxRate: taxRate,
         tax,
         total,
         createdAt: Date.now()
@@ -158,7 +167,23 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
       <Separator />
       <div className="space-y-2 mt-4">
         <div className="flex justify-between"><span>Subtotal</span><span>{formatCurrency(subtotal)}</span></div>
-        <div className="flex justify-between text-muted-foreground"><span>Tax ({(TAX_RATE * 100).toFixed(0)}%)</span><span>{formatCurrency(tax)}</span></div>
+        <div className="flex justify-between items-center text-muted-foreground">
+          <Label htmlFor="taxRate" className="flex items-center gap-2">
+            Tax ({taxRate.toFixed(2)}%)
+            <Percent className="h-4 w-4" />
+          </Label>
+          <div className="flex items-center gap-2">
+            <Input 
+              id="taxRate" 
+              type="number"
+              value={taxRate}
+              onChange={handleInputChange}
+              className="h-8 w-20 text-right"
+              step="0.01"
+            />
+             <span>{formatCurrency(tax)}</span>
+          </div>
+        </div>
         <div className="flex justify-between font-bold text-lg font-headline text-primary"><span>Total</span><span>{formatCurrency(total)}</span></div>
       </div>
       <Button size="lg" className="w-full mt-6" onClick={handleCreateInvoice} disabled={isProcessing}>
