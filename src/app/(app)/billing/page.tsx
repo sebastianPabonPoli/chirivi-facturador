@@ -2,16 +2,27 @@
 import { useState, useEffect } from 'react';
 import ProductSelection from '@/components/billing/product-selection';
 import InvoicePanel from '@/components/billing/invoice-panel';
-import { Product, InvoiceItem } from '@/types';
+import { Product, InvoiceItem, CustomerInfo } from '@/types';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { firestore } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function BillingPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [invoiceItems, setInvoiceItems] = useState<InvoiceItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [customerInfo, setCustomerInfo] = useState<Partial<CustomerInfo>>({
+    name: '',
+    documentType: 'CC',
+    documentNumber: '',
+    email: '',
+    phone: ''
+  });
   const { toast } = useToast();
 
   useEffect(() => {
@@ -35,6 +46,15 @@ export default function BillingPage() {
 
     return () => unsubscribe();
   }, [toast]);
+
+  const handleCustomerInfoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setCustomerInfo(prev => ({ ...prev, [id]: value }));
+  };
+
+  const handleDocumentTypeChange = (value: CustomerInfo['documentType']) => {
+    setCustomerInfo(prev => ({ ...prev, documentType: value }));
+  };
 
   const addToInvoice = (product: Product) => {
     setInvoiceItems((prevItems) => {
@@ -61,6 +81,13 @@ export default function BillingPage() {
   
   const resetInvoice = () => {
     setInvoiceItems([]);
+    setCustomerInfo({
+      name: '',
+      documentType: 'CC',
+      documentNumber: '',
+      email: '',
+      phone: ''
+    });
   };
 
   return (
@@ -69,6 +96,44 @@ export default function BillingPage() {
         <h1 className="font-headline text-4xl font-bold text-primary">Billing</h1>
         <p className="font-sans text-muted-foreground mt-1">Create a new customer invoice.</p>
       </header>
+
+      <Card className="m-4 sm:m-6 lg:m-8 mt-0 border-0 shadow-none">
+        <CardContent className="p-0">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 font-sans">
+            <div>
+              <Label htmlFor="name">Customer Name</Label>
+              <Input id="name" placeholder="e.g., Jane Doe" value={customerInfo.name} onChange={handleCustomerInfoChange} className="mt-1" />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="documentType">Document Type</Label>
+                <Select value={customerInfo.documentType} onValueChange={handleDocumentTypeChange}>
+                  <SelectTrigger id="documentType" className="mt-1">
+                    <SelectValue placeholder="Select type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="CC">CC</SelectItem>
+                    <SelectItem value="NIT">NIT</SelectItem>
+                    <SelectItem value="CE">CE</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="documentNumber">Document Number</Label>
+                <Input id="documentNumber" placeholder="e.g., 123456789" value={customerInfo.documentNumber} onChange={handleCustomerInfoChange} className="mt-1" />
+              </div>
+            </div>
+             <div>
+              <Label htmlFor="phone">Phone</Label>
+              <Input id="phone" placeholder="e.g., 3001234567" value={customerInfo.phone} onChange={handleCustomerInfoChange} className="mt-1" />
+            </div>
+            <div>
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" type="email" placeholder="e.g., jane@example.com" value={customerInfo.email} onChange={handleCustomerInfoChange} className="mt-1" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
       
       {isLoading ? (
         <div className="flex-1 flex justify-center items-center">
@@ -82,6 +147,7 @@ export default function BillingPage() {
           <div className="lg:col-span-1 bg-card/80 border-l overflow-y-auto">
             <InvoicePanel
               items={invoiceItems}
+              customerInfo={customerInfo}
               onUpdateQuantity={updateQuantity}
               onReset={resetInvoice}
             />

@@ -10,22 +10,15 @@ import { X, Minus, Plus, Percent } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, addDoc } from 'firebase/firestore';
 import { firestore } from '@/lib/firebase';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface InvoicePanelProps {
   items: InvoiceItem[];
+  customerInfo: Partial<CustomerInfo>;
   onUpdateQuantity: (productId: string, quantity: number) => void;
   onReset: () => void;
 }
 
-export default function InvoicePanel({ items, onUpdateQuantity, onReset }: InvoicePanelProps) {
-  const [customerInfo, setCustomerInfo] = useState<Partial<CustomerInfo>>({
-    name: '',
-    documentType: 'CC',
-    documentNumber: '',
-    email: '',
-    phone: ''
-  });
+export default function InvoicePanel({ items, customerInfo, onUpdateQuantity, onReset }: InvoicePanelProps) {
   const [taxRate, setTaxRate] = useState(8); // Default 8%
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
@@ -36,28 +29,14 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
 
   const formatCurrency = (amount: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
   
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { id, value } = e.target;
-    if (id === 'taxRate') {
-      const newRate = value === '' ? 0 : parseFloat(value);
-      if (!isNaN(newRate) && newRate >= 0) {
-        setTaxRate(newRate);
-      }
-    } else {
-      setCustomerInfo(prev => ({ ...prev, [id]: value }));
+  const handleTaxRateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    const newRate = value === '' ? 0 : parseFloat(value);
+    if (!isNaN(newRate) && newRate >= 0) {
+      setTaxRate(newRate);
     }
   };
-
-  const handleSelectChange = (value: CustomerInfo['documentType']) => {
-    setCustomerInfo(prev => ({ ...prev, documentType: value }));
-  };
   
-  const resetForm = () => {
-    setCustomerInfo({ name: '', documentType: 'CC', documentNumber: '', email: '', phone: '' });
-    setTaxRate(8);
-    onReset();
-  };
-
   const handleCreateInvoice = async () => {
     if (items.length === 0) {
         toast({ variant: 'destructive', title: 'Empty Invoice', description: 'Please add items to the invoice.' });
@@ -91,7 +70,8 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
     try {
         await addDoc(collection(firestore, 'invoices'), invoiceData);
         toast({ title: 'Success', description: 'Invoice created successfully.' });
-        resetForm();
+        onReset(); // This will now also reset the customer info in the parent
+        setTaxRate(8); // Reset tax rate to default
     } catch (error) {
         console.error("Error creating invoice:", error);
         toast({ variant: 'destructive', title: 'Error', description: 'Could not create the invoice.' });
@@ -103,41 +83,6 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
   return (
     <div className="p-4 sm:p-6 flex flex-col h-full font-sans">
       <h2 className="font-headline text-2xl font-semibold mb-4">Current Invoice</h2>
-      <div className="space-y-4 mb-4">
-        <div>
-            <Label htmlFor="name">Customer Name</Label>
-            <Input id="name" placeholder="e.g., Jane Doe" value={customerInfo.name} onChange={handleInputChange} className="mt-1" />
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-            <div>
-                 <Label htmlFor="documentType">Document Type</Label>
-                 <Select value={customerInfo.documentType} onValueChange={handleSelectChange}>
-                    <SelectTrigger id="documentType" className="mt-1">
-                        <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="CC">CC</SelectItem>
-                        <SelectItem value="NIT">NIT</SelectItem>
-                        <SelectItem value="CE">CE</SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-            <div>
-                 <Label htmlFor="documentNumber">Document Number</Label>
-                 <Input id="documentNumber" placeholder="e.g., 123456789" value={customerInfo.documentNumber} onChange={handleInputChange} className="mt-1" />
-            </div>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-            <div>
-                 <Label htmlFor="phone">Phone</Label>
-                 <Input id="phone" placeholder="e.g., 3001234567" value={customerInfo.phone} onChange={handleInputChange} className="mt-1" />
-            </div>
-            <div>
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="e.g., jane@example.com" value={customerInfo.email} onChange={handleInputChange} className="mt-1" />
-            </div>
-        </div>
-      </div>
       <Separator />
       <ScrollArea className="flex-grow my-4">
         {items.length === 0 ? (
@@ -177,14 +122,15 @@ export default function InvoicePanel({ items, onUpdateQuantity, onReset }: Invoi
               id="taxRate" 
               type="number"
               value={taxRate}
-              onChange={handleInputChange}
+              onChange={handleTaxRateChange}
               className="h-8 w-20 text-right"
               step="0.01"
             />
              <span>{formatCurrency(tax)}</span>
           </div>
         </div>
-        <div className="flex justify-between font-bold text-xl font-headline text-primary pt-3 mt-2 border-t"><span>Total</span><span>{formatCurrency(total)}</span></div>
+        <Separator className="my-3"/>
+        <div className="flex justify-between font-bold text-xl font-headline text-primary pt-3 mt-2"><span>Total</span><span>{formatCurrency(total)}</span></div>
       </div>
       <Button size="lg" className="w-full mt-8 text-lg h-12" onClick={handleCreateInvoice} disabled={isProcessing}>
         {isProcessing ? 'Processing...' : 'Create Invoice'}
