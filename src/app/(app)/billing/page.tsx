@@ -104,11 +104,7 @@ export default function BillingPage() {
               <Label htmlFor="name">Customer Name</Label>
               <Input id="name" placeholder="e.g., Jane Doe" value={customerInfo.name} onChange={handleCustomerInfoChange} />
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" placeholder="e.g., 3001234567" value={customerInfo.phone} onChange={handleCustomerInfoChange} />
-            </div>
-            <div className="grid grid-cols-3 gap-x-6">
+             <div className="grid grid-cols-3 gap-x-6">
                 <div className="space-y-1">
                     <Label htmlFor="documentType">Document Type</Label>
                     <Select value={customerInfo.documentType} onValueChange={handleDocumentTypeChange}>
@@ -127,7 +123,11 @@ export default function BillingPage() {
                     <Input id="documentNumber" placeholder="e.g., 123456789" value={customerInfo.documentNumber} onChange={handleCustomerInfoChange} />
                 </div>
             </div>
-             <div className="space-y-1">
+            <div className="space-y-1">
+              <Label htmlFor="phone">Phone</Label>
+              <Input id="phone" placeholder="e.g., 3001234567" value={customerInfo.phone} onChange={handleCustomerInfoChange} />
+            </div>
+            <div className="space-y-1">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" placeholder="e.g., jane@example.com" value={customerInfo.email} onChange={handleCustomerInfoChange} />
             </div>
