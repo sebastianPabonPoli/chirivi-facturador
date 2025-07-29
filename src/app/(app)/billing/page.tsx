@@ -108,7 +108,7 @@ export default function BillingPage() {
               <Label htmlFor="phone">Phone</Label>
               <Input id="phone" placeholder="e.g., 3001234567" value={customerInfo.phone} onChange={handleCustomerInfoChange} />
             </div>
-            <div className="grid grid-cols-3 gap-x-6 md:col-span-2">
+            <div className="grid grid-cols-3 gap-x-6">
                 <div className="space-y-1">
                     <Label htmlFor="documentType">Document Type</Label>
                     <Select value={customerInfo.documentType} onValueChange={handleDocumentTypeChange}>
@@ -127,7 +127,7 @@ export default function BillingPage() {
                     <Input id="documentNumber" placeholder="e.g., 123456789" value={customerInfo.documentNumber} onChange={handleCustomerInfoChange} />
                 </div>
             </div>
-            <div className="space-y-1 md:col-span-2">
+             <div className="space-y-1">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" placeholder="e.g., jane@example.com" value={customerInfo.email} onChange={handleCustomerInfoChange} />
             </div>
@@ -140,11 +140,11 @@ export default function BillingPage() {
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
         </div>
       ) : (
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 gap-0 overflow-hidden">
-          <div className="lg:col-span-2 overflow-y-auto">
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-5 gap-0 overflow-hidden">
+          <div className="lg:col-span-3 overflow-y-auto">
             <ProductSelection products={products} onAddToInvoice={addToInvoice} />
           </div>
-          <div className="lg:col-span-1 bg-card/80 border-l overflow-y-auto">
+          <div className="lg:col-span-2 bg-card/80 border-l overflow-y-auto">
             <InvoicePanel
               items={invoiceItems}
               customerInfo={customerInfo}
