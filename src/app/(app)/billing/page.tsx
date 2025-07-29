@@ -97,39 +97,39 @@ export default function BillingPage() {
         <p className="font-sans text-muted-foreground mt-1">Create a new customer invoice.</p>
       </header>
 
-      <Card className="m-4 sm:m-6 lg:m-8 mt-0 border-0 shadow-none">
+      <Card className="m-4 sm:m-6 lg:m-8 mt-4 border-0 shadow-none">
         <CardContent className="p-0">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 font-sans">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 font-sans">
+            <div className="space-y-1">
               <Label htmlFor="name">Customer Name</Label>
-              <Input id="name" placeholder="e.g., Jane Doe" value={customerInfo.name} onChange={handleCustomerInfoChange} className="mt-1" />
+              <Input id="name" placeholder="e.g., Jane Doe" value={customerInfo.name} onChange={handleCustomerInfoChange} />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="documentType">Document Type</Label>
-                <Select value={customerInfo.documentType} onValueChange={handleDocumentTypeChange}>
-                  <SelectTrigger id="documentType" className="mt-1">
-                    <SelectValue placeholder="Select type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="CC">CC</SelectItem>
-                    <SelectItem value="NIT">NIT</SelectItem>
-                    <SelectItem value="CE">CE</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label htmlFor="documentNumber">Document Number</Label>
-                <Input id="documentNumber" placeholder="e.g., 123456789" value={customerInfo.documentNumber} onChange={handleCustomerInfoChange} className="mt-1" />
-              </div>
-            </div>
-             <div>
+            <div className="space-y-1">
               <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" placeholder="e.g., 3001234567" value={customerInfo.phone} onChange={handleCustomerInfoChange} className="mt-1" />
+              <Input id="phone" placeholder="e.g., 3001234567" value={customerInfo.phone} onChange={handleCustomerInfoChange} />
             </div>
-            <div>
+            <div className="grid grid-cols-3 gap-x-6">
+                <div className="space-y-1">
+                    <Label htmlFor="documentType">Document Type</Label>
+                    <Select value={customerInfo.documentType} onValueChange={handleDocumentTypeChange}>
+                    <SelectTrigger id="documentType">
+                        <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="CC">CC</SelectItem>
+                        <SelectItem value="NIT">NIT</SelectItem>
+                        <SelectItem value="CE">CE</SelectItem>
+                    </SelectContent>
+                    </Select>
+                </div>
+                <div className="space-y-1 col-span-2">
+                    <Label htmlFor="documentNumber">Document Number</Label>
+                    <Input id="documentNumber" placeholder="e.g., 123456789" value={customerInfo.documentNumber} onChange={handleCustomerInfoChange} />
+                </div>
+            </div>
+            <div className="space-y-1">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="e.g., jane@example.com" value={customerInfo.email} onChange={handleCustomerInfoChange} className="mt-1" />
+              <Input id="email" type="email" placeholder="e.g., jane@example.com" value={customerInfo.email} onChange={handleCustomerInfoChange} />
             </div>
           </div>
         </CardContent>
