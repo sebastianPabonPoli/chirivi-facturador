@@ -13,11 +13,11 @@ interface ProductSelectionProps {
 }
 
 const categoryIcons: { [key in Product['category']]: React.ReactElement } = {
-  Entrees: <ChefHat className="h-4 w-4 mr-2" />,
-  Beverages: <Coffee className="h-4 w-4 mr-2" />,
-  Appetizers: <Vegan className="h-4 w-4 mr-2" />,
-  Desserts: <Cake className="h-4 w-4 mr-2" />,
-  Other: <ChefHat className="h-4 w-4 mr-2" />,
+  'Entradas': <ChefHat className="h-4 w-4 mr-2" />,
+  'Bebidas': <Coffee className="h-4 w-4 mr-2" />,
+  'Aperitivos': <Vegan className="h-4 w-4 mr-2" />,
+  'Postres': <Cake className="h-4 w-4 mr-2" />,
+  'Otros': <ChefHat className="h-4 w-4 mr-2" />,
 };
 
 export default function ProductSelection({ products, onAddToInvoice }: ProductSelectionProps) {
@@ -29,14 +29,14 @@ export default function ProductSelection({ products, onAddToInvoice }: ProductSe
     return acc;
   }, {} as Record<Product['category'], Product[]>);
 
-  const formatCurrency = (amount: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  const formatCurrency = (amount: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(amount);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 h-full flex flex-col">
       <div className="relative mb-6">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
         <Input
-          placeholder="Search products..."
+          placeholder="Buscar productos..."
           className="pl-10 font-sans"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -73,7 +73,7 @@ export default function ProductSelection({ products, onAddToInvoice }: ProductSe
                         className="font-sans self-end mt-2"
                         onClick={() => onAddToInvoice(product)}
                       >
-                        <Plus className="h-4 w-4 mr-1" /> Add
+                        <Plus className="h-4 w-4 mr-1" /> Añadir
                       </Button>
                     </div>
                   </CardContent>
@@ -84,8 +84,8 @@ export default function ProductSelection({ products, onAddToInvoice }: ProductSe
         ))}
          {filteredProducts.length === 0 && (
           <div className="text-center py-16">
-            <h3 className="font-headline text-xl">No Products Found</h3>
-            <p className="font-sans text-muted-foreground mt-2">Try adjusting your search term.</p>
+            <h3 className="font-headline text-xl">No se encontraron productos</h3>
+            <p className="font-sans text-muted-foreground mt-2">Intenta ajustar tu término de búsqueda.</p>
           </div>
         )}
       </div>

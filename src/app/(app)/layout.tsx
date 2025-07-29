@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { LogOut, Package, FileText, ChefHat, UserCircle, Loader2, ReceiptText, Settings } from 'lucide-react';
+import { LogOut, Package, FileText, ChefHat, UserCircle, Loader2, ReceiptText, Settings, PanelLeft } from 'lucide-react';
 import Link from 'next/link';
 
 function AppLayoutContent({ children }: { children: React.ReactNode }) {
@@ -39,9 +39,14 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <Sidebar>
         <SidebarHeader>
-          <div className="flex items-center gap-2 p-2">
-            <ChefHat className="w-8 h-8 text-primary" />
-            <h1 className="font-headline text-2xl font-bold">Chirivi</h1>
+          <div className="flex items-center justify-between p-2">
+            <div className="flex items-center gap-2">
+                <ChefHat className="w-8 h-8 text-primary" />
+                <h1 className="font-headline text-2xl font-bold">Chirivi</h1>
+            </div>
+             <SidebarTrigger className="md:hidden">
+                <PanelLeft />
+             </SidebarTrigger>
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -50,7 +55,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
               <Link href="/products" className="w-full">
                 <SidebarMenuButton className="font-sans" isActive={pathname === '/products'}>
                   <Package />
-                  Products
+                  Productos
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -58,7 +63,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                <Link href="/billing" className="w-full">
                 <SidebarMenuButton className="font-sans" isActive={pathname === '/billing'}>
                   <FileText />
-                  Billing
+                  Facturación
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -66,7 +71,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                <Link href="/invoices" className="w-full">
                 <SidebarMenuButton className="font-sans" isActive={pathname === '/invoices'}>
                   <ReceiptText />
-                  Invoices
+                  Facturas
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -74,7 +79,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                <Link href="/settings" className="w-full">
                 <SidebarMenuButton className="font-sans" isActive={pathname === '/settings'}>
                   <Settings />
-                  Settings
+                  Ajustes
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -91,7 +96,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                         <AvatarFallback>{getInitials(user.email)}</AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col items-start text-sm">
-                        <span className="font-medium">{user.displayName || 'User'}</span>
+                        <span className="font-medium">{user.displayName || 'Usuario'}</span>
                         <span className="text-muted-foreground text-xs">{user.email}</span>
                       </div>
                     </div>
@@ -101,7 +106,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
               <DropdownMenuContent className="w-56 font-sans" align="end" forceMount>
                 <DropdownMenuLabel className="font-normal">
                   <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium leading-none">My Account</p>
+                    <p className="text-sm font-medium leading-none">Mi Cuenta</p>
                     <p className="text-xs leading-none text-muted-foreground">
                       {user.email}
                     </p>
@@ -110,15 +115,17 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={logout}>
                   <LogOut className="mr-2 h-4 w-4" />
-                  <span>Log out</span>
+                  <span>Cerrar Sesión</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <div className="p-2">
-            <SidebarTrigger />
+        <div className="p-2 flex items-center gap-2">
+            <SidebarTrigger>
+                <PanelLeft />
+            </SidebarTrigger>
         </div>
         {children}
       </SidebarInset>

@@ -38,7 +38,7 @@ export default function BillingPage() {
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'Could not fetch products for billing.',
+          description: 'No se pudieron cargar los productos para la facturación.',
         });
         setIsLoading(false);
       }
@@ -91,25 +91,29 @@ export default function BillingPage() {
   };
 
   return (
-    <div className="h-[calc(100vh-1rem)] flex flex-col">
+    <div className="min-h-[calc(100vh-1rem)] flex flex-col">
       <header className="p-4 sm:p-6 lg:p-8 border-b">
-        <h1 className="font-headline text-4xl font-bold text-primary">Billing</h1>
-        <p className="font-sans text-muted-foreground mt-1">Create a new customer invoice.</p>
+        <h1 className="font-headline text-4xl font-bold text-primary">Facturación</h1>
+        <p className="font-sans text-muted-foreground mt-1">Crea una nueva factura de cliente.</p>
       </header>
 
       <Card className="m-4 sm:m-6 lg:m-8 mt-4 border-0 shadow-none">
         <CardContent className="p-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 font-sans">
             <div className="space-y-1">
-              <Label htmlFor="name">Customer Name</Label>
-              <Input id="name" placeholder="e.g., Jane Doe" value={customerInfo.name} onChange={handleCustomerInfoChange} />
+              <Label htmlFor="name">Nombre del Cliente</Label>
+              <Input id="name" placeholder="Ej., Juan Pérez" value={customerInfo.name} onChange={handleCustomerInfoChange} />
             </div>
-             <div className="grid grid-cols-3 gap-x-6">
+             <div className="space-y-1">
+              <Label htmlFor="phone">Teléfono</Label>
+              <Input id="phone" placeholder="Ej., 3001234567" value={customerInfo.phone} onChange={handleCustomerInfoChange} />
+            </div>
+            <div className="grid grid-cols-3 gap-x-6">
                 <div className="space-y-1">
-                    <Label htmlFor="documentType">Document Type</Label>
+                    <Label htmlFor="documentType">Tipo de Documento</Label>
                     <Select value={customerInfo.documentType} onValueChange={handleDocumentTypeChange}>
                     <SelectTrigger id="documentType">
-                        <SelectValue placeholder="Select type" />
+                        <SelectValue placeholder="Seleccionar tipo" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="CC">CC</SelectItem>
@@ -119,17 +123,13 @@ export default function BillingPage() {
                     </Select>
                 </div>
                 <div className="space-y-1 col-span-2">
-                    <Label htmlFor="documentNumber">Document Number</Label>
-                    <Input id="documentNumber" placeholder="e.g., 123456789" value={customerInfo.documentNumber} onChange={handleCustomerInfoChange} />
+                    <Label htmlFor="documentNumber">Número de Documento</Label>
+                    <Input id="documentNumber" placeholder="Ej., 123456789" value={customerInfo.documentNumber} onChange={handleCustomerInfoChange} />
                 </div>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="phone">Phone</Label>
-              <Input id="phone" placeholder="e.g., 3001234567" value={customerInfo.phone} onChange={handleCustomerInfoChange} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="email">Email</Label>
-              <Input id="email" type="email" placeholder="e.g., jane@example.com" value={customerInfo.email} onChange={handleCustomerInfoChange} />
+              <Label htmlFor="email">Correo Electrónico</Label>
+              <Input id="email" type="email" placeholder="Ej., juan@ejemplo.com" value={customerInfo.email} onChange={handleCustomerInfoChange} />
             </div>
           </div>
         </CardContent>

@@ -31,11 +31,11 @@ export default function SettingsPage() {
           setInfo(docSnap.data() as RestaurantInfo);
         }
       } catch (error) {
-        console.error("Error fetching settings:", error);
+        console.error("Error al obtener la configuración:", error);
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'Could not fetch restaurant settings.',
+          description: 'No se pudo obtener la configuración del restaurante.',
         });
       } finally {
         setIsLoading(false);
@@ -56,15 +56,15 @@ export default function SettingsPage() {
       const docRef = doc(firestore, 'settings', 'restaurantInfo');
       await setDoc(docRef, info, { merge: true });
       toast({
-        title: 'Success',
-        description: 'Restaurant information updated successfully.',
+        title: 'Éxito',
+        description: 'La información del restaurante se actualizó correctamente.',
       });
     } catch (error) {
-      console.error("Error saving settings:", error);
+      console.error("Error al guardar la configuración:", error);
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not save the settings.',
+        description: 'No se pudo guardar la configuración.',
       });
     } finally {
       setIsSaving(false);
@@ -82,33 +82,33 @@ export default function SettingsPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       <header className="mb-8">
-        <h1 className="font-headline text-4xl font-bold text-primary">Settings</h1>
-        <p className="font-sans text-muted-foreground mt-1">Manage your restaurant's information.</p>
+        <h1 className="font-headline text-4xl font-bold text-primary">Ajustes</h1>
+        <p className="font-sans text-muted-foreground mt-1">Administra la información de tu restaurante.</p>
       </header>
       <div className="max-w-2xl mx-auto">
         <Card>
             <CardHeader>
-                <CardTitle>Restaurant Details</CardTitle>
-                <CardDescription>This information will appear on your invoices.</CardDescription>
+                <CardTitle>Detalles del Restaurante</CardTitle>
+                <CardDescription>Esta información aparecerá en tus facturas.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                  <div className="space-y-2">
-                    <Label htmlFor="name">Restaurant Name</Label>
-                    <Input id="name" value={info.name} onChange={handleInputChange} placeholder="e.g., Chirivi Restaurant" disabled={isSaving} />
+                    <Label htmlFor="name">Nombre del Restaurante</Label>
+                    <Input id="name" value={info.name} onChange={handleInputChange} placeholder="Ej., Restaurante Chirivi" disabled={isSaving} />
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="address">Address</Label>
-                    <Input id="address" value={info.address} onChange={handleInputChange} placeholder="e.g., 123 Culinary Lane, Food City" disabled={isSaving} />
+                    <Label htmlFor="address">Dirección</Label>
+                    <Input id="address" value={info.address} onChange={handleInputChange} placeholder="Ej., Calle Falsa 123, Ciudad Comida" disabled={isSaving} />
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="email">Contact Email</Label>
-                    <Input id="email" type="email" value={info.email} onChange={handleInputChange} placeholder="e.g., contact@chirivi.com" disabled={isSaving} />
+                    <Label htmlFor="email">Correo de Contacto</Label>
+                    <Input id="email" type="email" value={info.email} onChange={handleInputChange} placeholder="Ej., contacto@chirivi.com" disabled={isSaving} />
                 </div>
             </CardContent>
             <CardFooter>
                  <Button onClick={handleSaveChanges} disabled={isSaving}>
                     {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    {isSaving ? 'Saving...' : 'Save Changes'}
+                    {isSaving ? 'Guardando...' : 'Guardar Cambios'}
                 </Button>
             </CardFooter>
         </Card>

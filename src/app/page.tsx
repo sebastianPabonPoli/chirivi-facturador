@@ -38,8 +38,8 @@ function LoginComponent() {
     } catch (error) {
       toast({
         variant: 'destructive',
-        title: 'Login Failed',
-        description: (error as Error).message || 'Please check your credentials and try again.',
+        title: 'Inicio de Sesión Fallido',
+        description: (error as Error).message || 'Por favor, verifica tus credenciales e intenta de nuevo.',
       });
     } finally {
       setIsLoading(false);
@@ -54,8 +54,8 @@ function LoginComponent() {
     } catch (error) {
       toast({
         variant: 'destructive',
-        title: 'Google Login Failed',
-        description: (error as Error).message || 'Could not sign in with Google. Please try again.',
+        title: 'Inicio de Sesión con Google Fallido',
+        description: (error as Error).message || 'No se pudo iniciar sesión con Google. Por favor, intenta de nuevo.',
       });
     } finally {
       setIsLoading(false);
@@ -67,16 +67,16 @@ function LoginComponent() {
       <Card className="w-full max-w-md shadow-2xl bg-card/80 backdrop-blur-sm">
         <CardHeader className="text-center">
           <CardTitle className="font-headline text-5xl text-primary">Chirivi</CardTitle>
-          <CardDescription className="font-sans pt-2">Manage your restaurant with elegance and ease.</CardDescription>
+          <CardDescription className="font-sans pt-2">Administra tu restaurante con elegancia y facilidad.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email" className="font-sans">Email</Label>
+              <Label htmlFor="email" className="font-sans">Correo Electrónico</Label>
               <Input
                 id="email"
                 type="email"
-                placeholder="you@example.com"
+                placeholder="tu@ejemplo.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -85,7 +85,7 @@ function LoginComponent() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="password" className="font-sans">Password</Label>
+              <Label htmlFor="password" className="font-sans">Contraseña</Label>
               <Input
                 id="password"
                 type="password"
@@ -98,18 +98,18 @@ function LoginComponent() {
               />
             </div>
             <Button type="submit" className="w-full font-sans" disabled={isLoading}>
-              {isLoading ? 'Signing In...' : 'Sign In'}
+              {isLoading ? 'Iniciando Sesión...' : 'Iniciar Sesión'}
             </Button>
           </form>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
             <div className="relative w-full">
               <Separator />
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground font-sans">OR CONTINUE WITH</span>
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground font-sans">O CONTINUAR CON</span>
             </div>
           <Button variant="outline" className="w-full font-sans" onClick={handleGoogleLogin} disabled={isLoading}>
             <GoogleIcon className="mr-2" />
-            Sign in with Google
+            Iniciar sesión con Google
           </Button>
         </CardFooter>
       </Card>

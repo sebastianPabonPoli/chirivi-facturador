@@ -13,11 +13,11 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 
 const formatCurrency = (amount: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(amount);
 
 const formatDate = (timestamp: number) => {
     if (!timestamp) return 'N/A';
-    return new Date(timestamp).toLocaleDateString('en-US', {
+    return new Date(timestamp).toLocaleDateString('es-ES', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
@@ -36,7 +36,7 @@ export default function InvoiceDetailPage() {
 
   useEffect(() => {
     if (typeof id !== 'string') {
-        setError('Invalid invoice ID.');
+        setError('ID de factura inválido.');
         setIsLoading(false);
         return;
     }
@@ -51,11 +51,11 @@ export default function InvoiceDetailPage() {
         if (invoiceDocSnap.exists()) {
           setInvoice({ id: invoiceDocSnap.id, ...invoiceDocSnap.data() } as Invoice);
         } else {
-          setError('Invoice not found.');
+          setError('Factura no encontrada.');
           toast({
             variant: 'destructive',
             title: 'Error',
-            description: `No invoice found with ID: ${id}`,
+            description: `No se encontró ninguna factura con el ID: ${id}`,
           });
         }
         
@@ -67,19 +67,19 @@ export default function InvoiceDetailPage() {
         } else {
           // Set default or handle case where info is not set
           setRestaurantInfo({
-            name: 'Chirivi Restaurant',
-            address: '123 Culinary Lane, Food City',
-            email: 'contact@chirivi.com',
+            name: 'Restaurante Chirivi',
+            address: 'Calle Falsa 123, Ciudad Comida',
+            email: 'contacto@chirivi.com',
           });
         }
 
       } catch (err) {
-        console.error('Error fetching data:', err);
-        setError('Failed to fetch invoice data.');
+        console.error('Error al obtener los datos:', err);
+        setError('Error al obtener los datos de la factura.');
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'An error occurred while fetching the invoice.',
+          description: 'Ocurrió un error al cargar la factura.',
         });
       } finally {
         setIsLoading(false);
@@ -92,7 +92,7 @@ export default function InvoiceDetailPage() {
   const handleDownloadPdf = async () => {
     const invoiceElement = document.getElementById('printable-area');
     if (!invoiceElement || !invoice) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not find invoice element to print.' });
+        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo encontrar el elemento de la factura para imprimir.' });
         return;
     }
 
@@ -117,11 +117,11 @@ export default function InvoiceDetailPage() {
         const pdfHeight = pdf.internal.pageSize.getHeight();
         
         pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
-        pdf.save(`invoice-${invoice.id}.pdf`);
+        pdf.save(`factura-${invoice.id}.pdf`);
 
     } catch (error) {
-        console.error("Error generating PDF:", error);
-        toast({ variant: 'destructive', title: 'PDF Error', description: 'Failed to generate PDF.' });
+        console.error("Error al generar el PDF:", error);
+        toast({ variant: 'destructive', title: 'Error de PDF', description: 'No se pudo generar el PDF.' });
     } finally {
         setIsGeneratingPdf(false);
     }
@@ -140,10 +140,10 @@ export default function InvoiceDetailPage() {
        <div className="flex flex-col justify-center items-center h-screen text-center p-4">
             <FileWarning className="h-16 w-16 text-destructive mb-4" />
             <h1 className="font-headline text-2xl font-bold text-destructive">{error}</h1>
-            <p className="text-muted-foreground mt-2 mb-6">The requested invoice could not be loaded. It may have been deleted or the ID is incorrect.</p>
+            <p className="text-muted-foreground mt-2 mb-6">La factura solicitada no se pudo cargar. Puede que haya sido eliminada o que el ID sea incorrecto.</p>
             <Button asChild>
                 <Link href="/invoices">
-                    <ArrowLeft className="mr-2 h-4 w-4" /> Go back to Invoices
+                    <ArrowLeft className="mr-2 h-4 w-4" /> Volver a Facturas
                 </Link>
             </Button>
         </div>
@@ -159,18 +159,18 @@ export default function InvoiceDetailPage() {
         <div className="max-w-4xl mx-auto">
             <header className="flex justify-between items-center mb-8 no-print">
                 <Button variant="outline" onClick={() => router.back()}>
-                    <ArrowLeft className="mr-2 h-4 w-4" /> Back to Invoices
+                    <ArrowLeft className="mr-2 h-4 w-4" /> Volver
                 </Button>
                 <Button onClick={handleDownloadPdf} disabled={isGeneratingPdf}>
                     {isGeneratingPdf ? (
                         <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Generating...
+                            Generando...
                         </>
                     ) : (
                         <>
                             <Download className="mr-2 h-4 w-4" />
-                            Download PDF
+                            Descargar PDF
                         </>
                     )}
                 </Button>
@@ -179,7 +179,7 @@ export default function InvoiceDetailPage() {
             <main id="printable-area" className="bg-card border rounded-lg p-8 shadow-sm">
                 <div className="grid grid-cols-2 gap-8 items-start mb-8 pb-8 border-b">
                     <div>
-                        <h1 className="font-headline text-4xl font-bold text-primary">Invoice</h1>
+                        <h1 className="font-headline text-4xl font-bold text-primary">Factura</h1>
                         <p className="text-muted-foreground">ID: {invoice.id}</p>
                     </div>
                     <div className="text-right">
@@ -191,14 +191,14 @@ export default function InvoiceDetailPage() {
 
                 <div className="grid grid-cols-2 gap-8 mb-8">
                     <div>
-                        <h2 className="font-headline text-lg font-semibold mb-2">Billed To</h2>
+                        <h2 className="font-headline text-lg font-semibold mb-2">Facturado a</h2>
                         <p className="font-bold">{invoice.customerName}</p>
                         <p className="text-muted-foreground">{invoice.customerEmail}</p>
                         <p className="text-muted-foreground">{invoice.customerPhone}</p>
                         <p className="text-muted-foreground">{invoice.customerDocumentType}: {invoice.customerDocumentNumber}</p>
                     </div>
                      <div className="text-right">
-                        <p><span className="font-semibold">Invoice Date:</span> {formatDate(invoice.createdAt)}</p>
+                        <p><span className="font-semibold">Fecha de Factura:</span> {formatDate(invoice.createdAt)}</p>
                     </div>
                 </div>
 
@@ -206,9 +206,9 @@ export default function InvoiceDetailPage() {
                     <table className="w-full text-left font-sans">
                         <thead className="border-b">
                         <tr>
-                            <th className="py-2 pr-4 font-semibold">Item</th>
-                            <th className="py-2 px-4 font-semibold text-center">Quantity</th>
-                            <th className="py-2 px-4 font-semibold text-right">Unit Price</th>
+                            <th className="py-2 pr-4 font-semibold">Producto</th>
+                            <th className="py-2 px-4 font-semibold text-center">Cantidad</th>
+                            <th className="py-2 px-4 font-semibold text-right">Precio Unitario</th>
                             <th className="py-2 pl-4 font-semibold text-right">Total</th>
                         </tr>
                         </thead>
@@ -232,7 +232,7 @@ export default function InvoiceDetailPage() {
                             <span>{formatCurrency(invoice.subtotal)}</span>
                         </div>
                          <div className="flex justify-between">
-                            <span className="text-muted-foreground">Tax ({invoice.taxRate}%)</span>
+                            <span className="text-muted-foreground">Impuesto ({invoice.taxRate}%)</span>
                             <span>{formatCurrency(invoice.tax)}</span>
                         </div>
                         <div className="flex justify-between font-bold text-lg text-primary pt-2 border-t">
@@ -246,5 +246,3 @@ export default function InvoiceDetailPage() {
     </div>
   );
 }
-
-    

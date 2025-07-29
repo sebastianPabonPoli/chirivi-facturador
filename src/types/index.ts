@@ -3,7 +3,7 @@ export interface Product {
   name: string;
   description: string;
   price: number;
-  category: 'Entrees' | 'Beverages' | 'Appetizers' | 'Desserts' | 'Other';
+  category: 'Entradas' | 'Bebidas' | 'Aperitivos' | 'Postres' | 'Otros';
   imageUrl?: string;
 }
 

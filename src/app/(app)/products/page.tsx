@@ -24,11 +24,11 @@ export default function ProductsPage() {
         setIsLoading(false);
       },
       (error) => {
-        console.error("Error fetching products:", error);
+        console.error("Error al obtener los productos:", error);
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'Could not fetch products from the database.',
+          description: 'No se pudieron cargar los productos de la base de datos.',
         });
         setIsLoading(false);
       }
@@ -41,15 +41,15 @@ export default function ProductsPage() {
     try {
       await addDoc(collection(firestore, 'products'), product);
       toast({
-        title: 'Success',
-        description: 'Product added successfully.',
+        title: 'Éxito',
+        description: 'Producto añadido correctamente.',
       });
     } catch (error) {
-      console.error("Error adding product:", error);
+      console.error("Error al añadir producto:", error);
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not add the product.',
+        description: 'No se pudo añadir el producto.',
       });
     }
   };
@@ -58,15 +58,15 @@ export default function ProductsPage() {
     try {
       await updateDoc(doc(firestore, 'products', productId), updatedProduct);
       toast({
-        title: 'Success',
-        description: 'Product updated successfully.',
+        title: 'Éxito',
+        description: 'Producto actualizado correctamente.',
       });
     } catch (error) {
-      console.error("Error updating product:", error);
+      console.error("Error al actualizar producto:", error);
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not update the product.',
+        description: 'No se pudo actualizar el producto.',
       });
     }
   };
@@ -75,15 +75,15 @@ export default function ProductsPage() {
     try {
       await deleteDoc(doc(firestore, 'products', productId));
       toast({
-        title: 'Success',
-        description: 'Product deleted successfully.',
+        title: 'Éxito',
+        description: 'Producto eliminado correctamente.',
       });
     } catch (error) {
-      console.error("Error deleting product:", error);
+      console.error("Error al eliminar producto:", error);
        toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not delete the product.',
+        description: 'No se pudo eliminar el producto.',
       });
     }
   };
@@ -91,11 +91,11 @@ export default function ProductsPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       <header className="flex items-center justify-between mb-8">
-        <h1 className="font-headline text-4xl font-bold text-primary">Products</h1>
+        <h1 className="font-headline text-4xl font-bold text-primary">Productos</h1>
         <AddProductDialog onAddProduct={handleAddProduct}>
           <Button className="font-sans">
             <PlusCircle className="mr-2 h-4 w-4" />
-            Add Product
+            Añadir Producto
           </Button>
         </AddProductDialog>
       </header>
@@ -118,15 +118,15 @@ export default function ProductsPage() {
       ) : (
         <div className="text-center py-16 px-6 border-2 border-dashed rounded-lg">
             <Utensils className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-xl font-headline font-semibold text-foreground">No Products Yet</h3>
+            <h3 className="mt-4 text-xl font-headline font-semibold text-foreground">Aún no hay productos</h3>
             <p className="mt-2 text-sm text-muted-foreground font-sans">
-                It looks a bit empty here. Get started by adding your first product.
+                Parece un poco vacío por aquí. Empieza añadiendo tu primer producto.
             </p>
             <div className="mt-6">
                  <AddProductDialog onAddProduct={handleAddProduct}>
                     <Button className="font-sans">
                         <PlusCircle className="mr-2 h-4 w-4" />
-                        Add First Product
+                        Añadir Primer Producto
                     </Button>
                 </AddProductDialog>
             </div>

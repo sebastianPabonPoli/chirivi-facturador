@@ -16,17 +16,17 @@ interface ProductCardProps {
   onDelete: (productId: string) => void;
 }
 
-const categoryIcons = {
-  Entrees: <ChefHat className="h-5 w-5" />,
-  Beverages: <Coffee className="h-5 w-5" />,
-  Appetizers: <Vegan className="h-5 w-5" />,
-  Desserts: <Cake className="h-5 w-5" />,
-  Other: <ChefHat className="h-5 w-5" />,
+const categoryIcons: { [key in Product['category']]: React.ReactElement } = {
+  'Entradas': <ChefHat className="h-5 w-5" />,
+  'Bebidas': <Coffee className="h-5 w-5" />,
+  'Aperitivos': <Vegan className="h-5 w-5" />,
+  'Postres': <Cake className="h-5 w-5" />,
+  'Otros': <ChefHat className="h-5 w-5" />,
 };
 
 export default function ProductCard({ product, onUpdate, onDelete }: ProductCardProps) {
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(amount);
   };
   
   return (
@@ -58,26 +58,26 @@ export default function ProductCard({ product, onUpdate, onDelete }: ProductCard
       <CardFooter className="flex justify-end gap-2 bg-muted/30 p-4">
          <AddProductDialog productToEdit={product} onAddProduct={(p) => onUpdate(product.id, p)}>
             <Button variant="outline" size="sm" className="font-sans">
-              <Pencil className="h-4 w-4 mr-2" /> Edit
+              <Pencil className="h-4 w-4 mr-2" /> Editar
             </Button>
          </AddProductDialog>
          <AlertDialog>
             <AlertDialogTrigger asChild>
                 <Button variant="destructive" size="sm" className="font-sans">
-                    <Trash2 className="h-4 w-4 mr-2" /> Delete
+                    <Trash2 className="h-4 w-4 mr-2" /> Eliminar
                 </Button>
             </AlertDialogTrigger>
             <AlertDialogContent className="font-sans">
                 <AlertDialogHeader>
-                    <AlertDialogTitle className="font-headline">Are you sure?</AlertDialogTitle>
+                    <AlertDialogTitle className="font-headline">¿Estás seguro?</AlertDialogTitle>
                     <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete the product "{product.name}".
+                        Esta acción no se puede deshacer. Esto eliminará permanentemente el producto "{product.name}".
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
                     <AlertDialogAction onClick={() => onDelete(product.id)}>
-                        Delete
+                        Eliminar
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>

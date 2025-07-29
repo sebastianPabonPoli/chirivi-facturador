@@ -48,7 +48,7 @@ export function DataTable<TData, TValue>({
     <div className="font-sans">
       <div className="flex items-center justify-between py-4 gap-4">
         <Input
-          placeholder="Filter by customer name..."
+          placeholder="Filtrar por nombre de cliente..."
           value={(table.getColumn("customerName")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
             table.getColumn("customerName")?.setFilterValue(event.target.value)
@@ -56,7 +56,7 @@ export function DataTable<TData, TValue>({
           className="max-w-sm"
         />
         <Input
-          placeholder="Filter by Invoice ID..."
+          placeholder="Filtrar por ID de factura..."
           value={(table.getColumn("id")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
             table.getColumn("id")?.setFilterValue(event.target.value)
@@ -101,7 +101,7 @@ export function DataTable<TData, TValue>({
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No results.
+                  No hay resultados.
                 </TableCell>
               </TableRow>
             )}
@@ -115,7 +115,7 @@ export function DataTable<TData, TValue>({
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          Previous
+          Anterior
         </Button>
         <Button
           variant="outline"
@@ -123,7 +123,7 @@ export function DataTable<TData, TValue>({
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
-          Next
+          Siguiente
         </Button>
       </div>
     </div>

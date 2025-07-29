@@ -27,7 +27,7 @@ export default function InvoicePanel({ items, customerInfo, onUpdateQuantity, on
   const tax = subtotal * (taxRate / 100);
   const total = subtotal + tax;
 
-  const formatCurrency = (amount: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+  const formatCurrency = (amount: number) => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(amount);
   
   const handleTaxRateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
@@ -39,11 +39,11 @@ export default function InvoicePanel({ items, customerInfo, onUpdateQuantity, on
   
   const handleCreateInvoice = async () => {
     if (items.length === 0) {
-        toast({ variant: 'destructive', title: 'Empty Invoice', description: 'Please add items to the invoice.' });
+        toast({ variant: 'destructive', title: 'Factura Vacía', description: 'Por favor, añade productos a la factura.' });
         return;
     }
      if (!customerInfo.name?.trim() || !customerInfo.documentNumber?.trim() || !customerInfo.email?.trim() || !customerInfo.phone?.trim() || !customerInfo.documentType) {
-        toast({ variant: 'destructive', title: 'Missing Customer Information', description: 'Please fill out all customer fields.' });
+        toast({ variant: 'destructive', title: 'Falta Información del Cliente', description: 'Por favor, completa todos los campos del cliente.' });
         return;
     }
     
@@ -69,12 +69,12 @@ export default function InvoicePanel({ items, customerInfo, onUpdateQuantity, on
     
     try {
         await addDoc(collection(firestore, 'invoices'), invoiceData);
-        toast({ title: 'Success', description: 'Invoice created successfully.' });
+        toast({ title: 'Éxito', description: 'Factura creada correctamente.' });
         onReset(); // This will now also reset the customer info in the parent
         setTaxRate(8); // Reset tax rate to default
     } catch (error) {
-        console.error("Error creating invoice:", error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not create the invoice.' });
+        console.error("Error al crear la factura:", error);
+        toast({ variant: 'destructive', title: 'Error', description: 'No se pudo crear la factura.' });
     } finally {
         setIsProcessing(false);
     }
@@ -82,13 +82,13 @@ export default function InvoicePanel({ items, customerInfo, onUpdateQuantity, on
 
   return (
     <div className="p-4 sm:p-6 flex flex-col h-full font-sans">
-      <h2 className="font-headline text-2xl font-semibold mb-4">Current Invoice</h2>
+      <h2 className="font-headline text-2xl font-semibold mb-4">Factura Actual</h2>
       <Separator />
       <ScrollArea className="flex-grow my-4">
         {items.length === 0 ? (
           <div className="text-center text-muted-foreground py-10">
-            <p>Your invoice is empty.</p>
-            <p className="text-sm">Add products from the left panel.</p>
+            <p>Tu factura está vacía.</p>
+            <p className="text-sm">Añade productos desde el panel izquierdo.</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -114,7 +114,7 @@ export default function InvoicePanel({ items, customerInfo, onUpdateQuantity, on
         <div className="flex justify-between"><span>Subtotal</span><span>{formatCurrency(subtotal)}</span></div>
         <div className="flex justify-between items-center text-muted-foreground">
           <Label htmlFor="taxRate" className="flex items-center gap-2">
-            Tax ({taxRate.toFixed(2)}%)
+            Impuesto ({taxRate.toFixed(2)}%)
             <Percent className="h-4 w-4" />
           </Label>
           <div className="flex items-center gap-2">
@@ -133,7 +133,7 @@ export default function InvoicePanel({ items, customerInfo, onUpdateQuantity, on
         <div className="flex justify-between font-bold text-xl font-headline text-primary pt-3 mt-2"><span>Total</span><span>{formatCurrency(total)}</span></div>
       </div>
       <Button size="lg" className="w-full mt-8 text-lg h-12" onClick={handleCreateInvoice} disabled={isProcessing}>
-        {isProcessing ? 'Processing...' : 'Create Invoice'}
+        {isProcessing ? 'Procesando...' : 'Crear Factura'}
       </Button>
     </div>
   );

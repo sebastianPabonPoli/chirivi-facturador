@@ -26,11 +26,11 @@ export default function InvoicesPage() {
         setIsLoading(false);
       },
       (error) => {
-        console.error("Error fetching invoices:", error);
+        console.error("Error al obtener las facturas:", error);
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'Could not fetch invoices from the database.',
+          description: 'No se pudieron cargar las facturas de la base de datos.',
         });
         setIsLoading(false);
       }
@@ -42,7 +42,7 @@ export default function InvoicesPage() {
   return (
     <div className="p-4 sm:p-6 lg:p-8">
       <header className="flex items-center justify-between mb-8">
-        <h1 className="font-headline text-4xl font-bold text-primary">Invoices</h1>
+        <h1 className="font-headline text-4xl font-bold text-primary">Facturas</h1>
       </header>
       
       {isLoading ? (
@@ -54,9 +54,9 @@ export default function InvoicesPage() {
       ) : (
         <div className="text-center py-16 px-6 border-2 border-dashed rounded-lg">
             <ReceiptText className="mx-auto h-12 w-12 text-muted-foreground" />
-            <h3 className="mt-4 text-xl font-headline font-semibold text-foreground">No Invoices Yet</h3>
+            <h3 className="mt-4 text-xl font-headline font-semibold text-foreground">Aún no hay facturas</h3>
             <p className="mt-2 text-sm text-muted-foreground font-sans">
-                It looks like you haven't created any invoices. Go to the billing page to create one.
+                Parece que no has creado ninguna factura. Ve a la página de facturación para crear una.
             </p>
         </div>
       )}
