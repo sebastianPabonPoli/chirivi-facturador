@@ -103,14 +103,6 @@ function LoginComponent() {
           </form>
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
-            <div className="relative w-full">
-              <Separator />
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground font-sans">O CONTINUAR CON</span>
-            </div>
-          <Button variant="outline" className="w-full font-sans" onClick={handleGoogleLogin} disabled={isLoading}>
-            <GoogleIcon className="mr-2" />
-            Iniciar sesión con Google
-          </Button>
         </CardFooter>
       </Card>
     </main>
